@@ -196,7 +196,11 @@ class _CatalogSearchScreenState extends ConsumerState<CatalogSearchScreen> {
                           crossAxisCount: columns,
                           crossAxisSpacing: AppSpacing.md,
                           mainAxisSpacing: AppSpacing.md,
-                          childAspectRatio: width < 520 ? 0.58 : 0.62,
+                          childAspectRatio: width < 360
+                              ? 0.5
+                              : width < 520
+                              ? 0.58
+                              : 0.62,
                         ),
                         itemBuilder: (context, index) =>
                             _SearchBookCard(book: books[index]),

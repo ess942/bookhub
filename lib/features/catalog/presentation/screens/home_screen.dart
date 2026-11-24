@@ -198,7 +198,11 @@ class HomeScreen extends ConsumerWidget {
                                 crossAxisCount: columns,
                                 crossAxisSpacing: AppSpacing.md,
                                 mainAxisSpacing: AppSpacing.md,
-                                childAspectRatio: 0.62,
+                                childAspectRatio: constraints.maxWidth < 360
+                                    ? 0.5
+                                    : constraints.maxWidth < 520
+                                    ? 0.58
+                                    : 0.62,
                               ),
                           itemBuilder: (context, index) =>
                               _CatalogBookCard(book: arrivalItems[index]),

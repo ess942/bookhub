@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,10 +14,10 @@ class MyOrdersScreen extends StatefulWidget {
 }
 
 class _MyOrdersScreenState extends State<MyOrdersScreen> {
-  Stream<List<OrderModel>> _ordersStream() {
+  Stream<List<OrderModel>> _ordersStream(String uid) {
     return FirebaseFirestore.instance
         .collection('users')
-        .doc('demo-user')
+        .doc(uid)
         .collection('orders')
         .orderBy('createdAt', descending: true)
         .snapshots()
@@ -27,6 +28,14 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('My Orders')),
+        body: const Center(child: Text('Sign in to view your orders.')),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -45,7 +54,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
         ),
       ),
       body: StreamBuilder<List<OrderModel>>(
-        stream: _ordersStream(),
+        stream: _ordersStream(uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const _OrdersLoadingState();

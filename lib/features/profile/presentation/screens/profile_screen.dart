@@ -331,6 +331,11 @@ class _ProfileDetailsState extends ConsumerState<_ProfileDetails> {
               label: const Text('Edit profile'),
             ),
             OutlinedButton.icon(
+              onPressed: () => context.push(AppRouter.myOrders),
+              icon: const Icon(Icons.receipt_long_outlined),
+              label: const Text('My orders'),
+            ),
+            OutlinedButton.icon(
               onPressed: () => context.push(AppRouter.library),
               icon: const Icon(Icons.menu_book_outlined),
               label: const Text('My library'),

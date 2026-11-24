@@ -72,13 +72,13 @@ abstract final class AppRouter {
       if (path == splash) return currentUser == null ? login : home;
       final isAuthRoute =
           path == login || path == register || path == forgotPassword;
-      final isProtectedRoute = {library, profile, settings}.contains(path);
-      final isGuestAllowedRoute = {
-        cart,
-        checkout,
+      final isProtectedRoute = {
+        library,
+        profile,
+        settings,
         myOrders,
-        favorites,
       }.contains(path);
+      final isGuestAllowedRoute = {cart, checkout, favorites}.contains(path);
 
       if (!isAuthRoute && isProtectedRoute && currentUser == null) {
         return login;
