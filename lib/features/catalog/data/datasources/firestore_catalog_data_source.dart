@@ -31,12 +31,16 @@ class FirestoreCatalogDataSource {
         .where('isFeatured', isEqualTo: true)
         .limit(12)
         .get();
-    final books = snapshot.docs.map(_bookFromDocument).toList()
-      ..sort((first, second) {
-        final ratingComparison = second.rating.compareTo(first.rating);
-        if (ratingComparison != 0) return ratingComparison;
-        return _compareDatesDescending(first.createdAt, second.createdAt);
-      });
+    final books =
+        snapshot.docs
+            .where((document) => document.data()['isArchived'] != true)
+            .map(_bookFromDocument)
+            .toList()
+          ..sort((first, second) {
+            final ratingComparison = second.rating.compareTo(first.rating);
+            if (ratingComparison != 0) return ratingComparison;
+            return _compareDatesDescending(first.createdAt, second.createdAt);
+          });
     return books;
   }
 
@@ -46,7 +50,10 @@ class FirestoreCatalogDataSource {
         .orderBy('createdAt', descending: true)
         .limit(12)
         .get();
-    return snapshot.docs.map(_bookFromDocument).toList();
+    return snapshot.docs
+        .where((document) => document.data()['isArchived'] != true)
+        .map(_bookFromDocument)
+        .toList();
   }
 
   Future<List<Book>> searchBooks({
@@ -66,7 +73,10 @@ class FirestoreCatalogDataSource {
         .endAt(['$normalizedPrefix\uf8ff'])
         .limit(50)
         .get();
-    final books = snapshot.docs.map(_bookFromDocument).toList();
+    final books = snapshot.docs
+        .where((document) => document.data()['isArchived'] != true)
+        .map(_bookFromDocument)
+        .toList();
 
     switch (sort) {
       case CatalogSort.relevance:
@@ -89,7 +99,11 @@ class FirestoreCatalogDataSource {
 
   Future<Book?> getBookById(String bookId) async {
     final snapshot = await _firestore.collection('books').doc(bookId).get();
-    if (!snapshot.exists || snapshot.data() == null) return null;
+    if (!snapshot.exists ||
+        snapshot.data() == null ||
+        snapshot.data()!['isArchived'] == true) {
+      return null;
+    }
     return _bookFromMap(snapshot.id, snapshot.data()!);
   }
 

@@ -47,7 +47,6 @@ class _MainBookHubShellState extends ConsumerState<MainBookHubShell> {
       CartScreen(),
       ProfileScreen(),
     ];
-
     return Scaffold(
       body: Center(
         child: ConstrainedBox(

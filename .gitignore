@@ -39,6 +39,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+functions/node_modules/
 /coverage/
 
 # Symbolication related

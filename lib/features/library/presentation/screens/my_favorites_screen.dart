@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bookhub2/core/app/router/app_router.dart';
 import 'package:bookhub2/core/theme/app_colors.dart';
 import 'package:bookhub2/core/theme/app_spacing.dart';
+import 'package:bookhub2/core/widgets/async_book_cover.dart';
 import 'package:bookhub2/features/cart/presentation/actions/add_book_to_cart.dart';
 
 class MyFavoritesScreen extends ConsumerWidget {
@@ -28,6 +29,7 @@ class MyFavoritesScreen extends ConsumerWidget {
         'title': data['title'] ?? 'Untitled',
         'author': data['author'] ?? 'Unknown author',
         'price': (data['price'] as num?)?.toDouble() ?? 0.0,
+        'coverUrl': data['coverUrl'] as String? ?? '',
       };
     }).toList();
   }
@@ -138,6 +140,7 @@ class MyFavoritesScreen extends ConsumerWidget {
               final title = item['title'] as String;
               final author = item['author'] as String;
               final price = (item['price'] as double).toStringAsFixed(0);
+              final coverUrl = item['coverUrl'] as String;
 
               return Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -148,20 +151,10 @@ class MyFavoritesScreen extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    Container(
+                    SizedBox(
                       width: 64,
                       height: 88,
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusMd,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.book_rounded,
-                        color: AppColors.actionBlue,
-                        size: 28,
-                      ),
+                      child: AsyncBookCover(coverUrl: coverUrl, height: 88),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(

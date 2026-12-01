@@ -48,6 +48,9 @@ class FirebaseAuthDataSource {
         'email': email.trim(),
         'phone': snapshot.data()?['phone'] ?? '',
         'photoUrl': snapshot.data()?['photoUrl'] ?? '',
+        // Roles are assigned by an administrator in Firebase, never by the
+        // registration form. New accounts are always customers.
+        'role': snapshot.data()?['role'] ?? 'customer',
         'createdAt': snapshot.data()?['createdAt'] ?? now,
         'updatedAt': now,
       }, SetOptions(merge: true));

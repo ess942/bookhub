@@ -37,6 +37,7 @@ class FirestoreCheckoutRepository implements CheckoutRepository {
     final expectedById = {for (final item in request.items) item.bookId: item};
 
     return _firestore.runTransaction((transaction) async {
+      final userSnapshot = await transaction.get(userReference);
       final changes = <CheckoutChange>[];
       final cartLines =
           <
@@ -207,7 +208,7 @@ class FirestoreCheckoutRepository implements CheckoutRepository {
       final total = subtotal + deliveryFee;
 
       // No writes occur before every cart and book document has been read and validated.
-      transaction.set(orderReference, {
+      final orderData = {
         'items': orderItems,
         'subtotal': subtotal,
         'deliveryFee': deliveryFee,
@@ -217,6 +218,15 @@ class FirestoreCheckoutRepository implements CheckoutRepository {
         'paymentMethod': 'cash_on_delivery_demo',
         'status': 'placed',
         'createdAt': FieldValue.serverTimestamp(),
+      };
+      transaction.set(orderReference, orderData);
+      // A central copy allows the admin dashboard to list all orders without
+      // exposing one customer's private subcollection to another customer.
+      transaction.set(_firestore.collection('orders').doc(orderReference.id), {
+        ...orderData,
+        'userId': request.uid,
+        'customerName': userSnapshot.data()?['fullName'] as String? ?? '',
+        'customerEmail': userSnapshot.data()?['email'] as String? ?? '',
       });
 
       for (final line in bookLines) {

@@ -19,6 +19,7 @@ import 'package:bookhub2/features/library/presentation/screens/my_library_screen
 import 'package:bookhub2/features/library/presentation/screens/my_orders_screen.dart';
 import 'package:bookhub2/features/settings/presentation/screens/settings_screen.dart';
 import 'package:bookhub2/core/gallery/component_gallery_page.dart';
+import 'package:bookhub2/features/admin/presentation/screens/admin_dashboard_screen.dart';
 
 class AuthRouterRefresh extends ChangeNotifier {
   StreamSubscription<User?>? _subscription;
@@ -55,6 +56,7 @@ abstract final class AppRouter {
   static const String profile = '/profile';
   static const String settings = '/settings';
   static const String gallery = '/gallery';
+  static const String admin = '/admin';
 
   static final AuthRouterRefresh authRefresh = AuthRouterRefresh();
   static String bookDetailsPath(String bookId) => '/book/$bookId';
@@ -77,6 +79,7 @@ abstract final class AppRouter {
         profile,
         settings,
         myOrders,
+        admin,
       }.contains(path);
       final isGuestAllowedRoute = {cart, checkout, favorites}.contains(path);
 
@@ -98,6 +101,11 @@ abstract final class AppRouter {
       return null;
     },
     routes: [
+      GoRoute(
+        path: admin,
+        name: 'admin',
+        builder: (context, state) => const AdminDashboardScreen(),
+      ),
       GoRoute(
         path: splash,
         name: 'splash',

@@ -8,7 +8,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/book_card.dart';
 import '../../../../core/widgets/category_chip.dart';
 import '../../../../core/widgets/screen_state.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../cart/presentation/actions/add_book_to_cart.dart';
+import '../../../library/presentation/actions/toggle_book_favorite.dart';
+import '../../../library/presentation/providers/library_providers.dart';
 import '../../domain/models/book.dart';
 import '../../domain/models/category.dart';
 import '../providers/catalog_providers.dart';
@@ -226,13 +229,27 @@ class _CatalogBookCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(
+      authControllerProvider.select((state) => state.user),
+    );
+    final favoriteIds = user == null
+        ? const <String>{}
+        : ref.watch(favoriteBookIdsProvider(user.id)).value ?? const <String>{};
+
     return BookCard(
       title: book.title,
       author: book.author,
       price: book.price,
       coverUrl: book.coverUrl,
+      isFavorite: favoriteIds.contains(book.id),
       isFeatured: book.isFeatured,
       isAvailable: book.stock > 0,
+      onFavoriteTap: () => toggleBookFavorite(
+        context: context,
+        ref: ref,
+        book: book,
+        isFavorite: favoriteIds.contains(book.id),
+      ),
       onTap: () => context.push(AppRouter.bookDetailsPath(book.id)),
       onAddToCart: book.stock > 0
           ? () => addBookToCart(

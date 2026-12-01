@@ -58,4 +58,32 @@ void main() {
       expect(books.map((book) => book.id), ['deep-work', 'deep-focus']);
     },
   );
+
+  test('archived books are hidden from search and direct lookup', () async {
+    final firestore = FakeFirebaseFirestore();
+    await firestore.collection('books').doc('archived-book').set({
+      'title': 'Archived Book',
+      'titleLower': 'archived book',
+      'author': 'A. Writer',
+      'authorLower': 'a writer',
+      'description': '',
+      'coverUrl': '',
+      'price': 100,
+      'categoryId': 'fiction',
+      'rating': 0,
+      'stock': 2,
+      'isFeatured': true,
+      'isArchived': true,
+    });
+
+    final source = FirestoreCatalogDataSource(firestore);
+
+    final books = await source.searchBooks(
+      prefix: 'archived',
+      sort: CatalogSort.relevance,
+    );
+
+    expect(books, isEmpty);
+    expect(await source.getBookById('archived-book'), isNull);
+  });
 }

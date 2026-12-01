@@ -11,9 +11,12 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/book_card.dart';
 import '../../../../core/widgets/category_chip.dart';
 import '../../../../core/widgets/screen_state.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../domain/models/book.dart';
 import '../../domain/models/catalog_sort.dart';
 import '../../domain/models/category.dart';
+import '../../../library/presentation/actions/toggle_book_favorite.dart';
+import '../../../library/presentation/providers/library_providers.dart';
 import '../providers/catalog_providers.dart';
 
 class CatalogSearchScreen extends ConsumerStatefulWidget {
@@ -263,19 +266,33 @@ class _CategoryFilters extends StatelessWidget {
   }
 }
 
-class _SearchBookCard extends StatelessWidget {
+class _SearchBookCard extends ConsumerWidget {
   const _SearchBookCard({required this.book});
 
   final Book book;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(
+      authControllerProvider.select((state) => state.user),
+    );
+    final favoriteIds = user == null
+        ? const <String>{}
+        : ref.watch(favoriteBookIdsProvider(user.id)).value ?? const <String>{};
+
     return BookCard(
       title: book.title,
       author: book.author,
       price: book.price,
       coverUrl: book.coverUrl,
+      isFavorite: favoriteIds.contains(book.id),
       isAvailable: book.stock > 0,
+      onFavoriteTap: () => toggleBookFavorite(
+        context: context,
+        ref: ref,
+        book: book,
+        isFavorite: favoriteIds.contains(book.id),
+      ),
       onTap: () => context.push(AppRouter.bookDetailsPath(book.id)),
     );
   }

@@ -34,26 +34,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _onLoginPressed() {
-    if (_formKey.currentState?.validate() ?? false) {
-      final email = _emailController.text.trim();
-      final password = _passwordController.text.trim();
-
-      if (email == 'demo@bookhub.com' && password == '123456') {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Demo login successful')));
-        context.go(AppRouter.home);
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Use demo email: demo@bookhub.com and password: 123456',
-          ),
-        ),
-      );
-    }
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('This legacy sign-in screen is no longer available.'),
+      ),
+    );
   }
 
   @override
@@ -100,16 +86,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    const Text(
-                      'Demo login: demo@bookhub.com / 123456',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.actionBlue,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxl),

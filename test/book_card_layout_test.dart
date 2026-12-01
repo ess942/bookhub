@@ -3,6 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('favorite action does not open the book details', (tester) async {
+    var favoriteTaps = 0;
+    var bookTaps = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 184,
+            height: 300,
+            child: BookCard(
+              title: 'Book One',
+              author: 'A. Writer',
+              price: 250,
+              onTap: () => bookTaps++,
+              onFavoriteTap: () => favoriteTaps++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Add to favorites'));
+
+    expect(favoriteTaps, 1);
+    expect(bookTaps, 0);
+  });
+
   testWidgets('book card fits a narrow mobile grid tile', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

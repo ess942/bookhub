@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -344,6 +345,21 @@ class _ProfileDetailsState extends ConsumerState<_ProfileDetails> {
               onPressed: () => context.push(AppRouter.settings),
               icon: const Icon(Icons.settings_outlined),
               label: const Text('Settings'),
+            ),
+            StreamBuilder<bool>(
+              stream: FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(profile.uid)
+                  .snapshots()
+                  .map((snapshot) => snapshot.data()?['role'] == 'admin'),
+              builder: (context, snapshot) {
+                if (snapshot.data != true) return const SizedBox.shrink();
+                return OutlinedButton.icon(
+                  onPressed: () => context.push(AppRouter.admin),
+                  icon: const Icon(Icons.admin_panel_settings_outlined),
+                  label: const Text('Admin dashboard'),
+                );
+              },
             ),
             TextButton.icon(
               onPressed: _signOut,
